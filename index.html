@@ -47,9 +47,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- QRCode.js CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <!-- Canvas Confetti CDN -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
@@ -78,21 +75,6 @@
 
     .qcm-btn:active {
       transform: scale(0.96);
-    }
-
-    .quiz-photo-frame {
-      position: relative;
-      overflow: hidden;
-      border-radius: 1.25rem;
-      background: #06060d;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .quiz-photo-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: filter 0.25s linear, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: filter, transform;
     }
 
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -124,32 +106,17 @@
           <div class="flex items-center gap-2 text-[11px] text-slate-400">
             <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-              Mode Démo locale
+              Hors ligne
             </span>
-            <span id="room-badge" class="hidden px-2 py-0.5 rounded-full bg-white/5 border border-white/10 font-mono text-slate-200"></span>
+            <span id="room-badge" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 font-mono text-slate-200"></span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button onclick="openQrModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border border-violet-400/30 transition flex items-center gap-1.5" title="Afficher le QR code d'invitation">
-          <span>📱</span>
-          <span>QR Code</span>
-        </button>
-
-        <button id="btn-mc-toggle" onclick="toggleMcDrawer()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 transition flex items-center gap-1.5" title="Pilotage Maître du jeu">
-          <span>🎛️</span>
-          <span class="hidden sm:inline">Pilotage</span>
-        </button>
-
-        <button id="btn-toggle-demo" onclick="toggleDemoMode()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 transition flex items-center gap-1.5" title="Basculer entre Démo locale et Firebase temps réel">
-          <span>⚡</span>
-          <span id="demo-toggle-label" class="hidden sm:inline">Démo ON</span>
-        </button>
-
         <button onclick="openFirebaseModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 transition flex items-center gap-1.5" title="Configurer Firebase Realtime Database">
           <span>🔥</span>
-          <span class="hidden md:inline">Firebase</span>
+          <span>Firebase</span>
         </button>
 
         <button id="btn-sound" onclick="toggleSound()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 transition" title="Activer/Couper le son">
@@ -171,10 +138,14 @@
           </div>
           <div id="mc-phase-label" class="text-sm font-black text-white">Salle d'attente</div>
         </div>
-        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer select-none">
-          <input id="mc-auto-advance" type="checkbox" onchange="toggleAutoAdvance()" class="rounded accent-fuchsia-500" />
-          Auto-suivant
-        </label>
+        <div class="px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs font-mono font-black tracking-widest text-amber-300" id="mc-room-code">
+          COWB
+        </div>
+      </div>
+
+      <div id="mc-external-screen-banner" class="hidden rounded-2xl px-3.5 py-2.5 bg-cyan-500/15 border border-cyan-400/35 text-xs font-bold text-cyan-200 flex items-center gap-2">
+        <span>🖥️</span>
+        <span id="mc-external-screen-text"></span>
       </div>
 
       <div id="mc-actions" class="flex flex-wrap gap-2">
@@ -189,9 +160,6 @@
         </button>
         <button onclick="openEditorModal()" class="py-2.5 px-3.5 rounded-2xl font-bold text-xs bg-white/10 hover:bg-white/15 border border-white/10 transition">
           ✏️ (<span id="editor-count">49</span>)
-        </button>
-        <button onclick="addSimulatedBot()" class="py-2.5 px-3 rounded-2xl font-bold text-xs bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/30 transition" title="Ajouter un bot test">
-          🤖 +Bot
         </button>
         <button onclick="hostRestartQuiz()" class="py-2.5 px-3 rounded-2xl font-bold text-xs bg-white/5 hover:bg-rose-500/20 border border-white/10 transition" title="Réinitialiser">
           🔄
@@ -232,7 +200,7 @@
         <div class="text-center space-y-1.5">
           <div class="text-4xl">🍻</div>
           <h2 class="text-2xl font-black">Rejoindre la soirée</h2>
-          <p class="text-sm text-slate-400">Entre ton prénom et le code du salon (ou scanne le QR code).</p>
+          <p class="text-sm text-slate-400">Entre ton prénom et le code du salon.</p>
         </div>
 
         <form onsubmit="playerJoinRoom(event)" class="space-y-4">
@@ -258,9 +226,6 @@
         <h2 class="text-xl font-black">Tu es dans la place !</h2>
         <p class="text-sm text-slate-400">Le maître du jeu va lancer les questions. En attendant, voici les Cowboys :</p>
         <div id="host-players-grid" class="flex flex-wrap justify-center gap-2 pt-1"></div>
-        <button type="button" onclick="openQrModal()" class="w-full py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold transition">
-          📲 Afficher le QR code pour un retardataire
-        </button>
       </div>
 
       <!-- ANSWER SCREEN -->
@@ -270,19 +235,7 @@
           <span id="player-q-type" class="px-2.5 py-1 rounded-full bg-white/10 text-white uppercase">QCM</span>
         </div>
         <h3 id="player-q-prompt" class="text-xl font-extrabold leading-snug"></h3>
-
-        <div id="player-photo-wrap" class="hidden space-y-1.5">
-          <div class="quiz-photo-frame h-56">
-            <img id="player-photo-img" src="" alt="Photo question" class="quiz-photo-img" />
-          </div>
-          <div class="flex items-center justify-between text-[11px] text-slate-400">
-            <span id="player-blur-status"></span>
-            <button type="button" onclick="togglePlayerPhotoVisibility()" class="underline hover:text-white">
-              Masquer / Afficher photo
-            </button>
-          </div>
-        </div>
-
+        <p id="player-screen-hint" class="hidden text-xs font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-xl px-3 py-2"></p>
         <div id="player-answer-area" class="space-y-3"></div>
       </div>
 
@@ -297,11 +250,6 @@
           <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">✅ Bonne réponse</div>
           <div id="mobile-reveal-answer" class="text-lg font-black text-white"></div>
           <p id="mobile-reveal-note" class="text-xs text-emerald-100/80"></p>
-          <div id="mobile-reveal-photo-wrap" class="hidden pt-2">
-            <div class="quiz-photo-frame h-44">
-              <img id="mobile-reveal-photo" src="" alt="Réponse photo" class="quiz-photo-img" style="filter:blur(0px)" />
-            </div>
-          </div>
         </div>
       </div>
 
@@ -343,31 +291,13 @@
     </section>
   </main>
 
-  <!-- QR CODE INVITE MODAL -->
-  <div id="qr-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-white/15">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black">📲 Rejoindre en 1 scan</h3>
-        <button onclick="closeQrModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
-      </div>
-      <div class="flex flex-col items-center justify-center bg-white rounded-3xl p-4">
-        <div id="qrcode-container" class="flex items-center justify-center"></div>
-        <div id="host-room-code" class="mt-2 text-2xl font-black tracking-[0.25em] text-slate-950 font-mono">COWB</div>
-      </div>
-      <p id="host-join-url" class="text-[11px] text-slate-400 break-all font-mono bg-black/35 p-2.5 rounded-xl border border-white/10"></p>
-      <button onclick="copyJoinLink()" class="w-full py-3 rounded-2xl bg-violet-600 hover:bg-violet-500 text-sm font-black transition">
-        📋 Copier le lien d'invitation
-      </button>
-    </div>
-  </div>
-
   <!-- QUESTION EDITOR MODAL -->
   <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
     <div class="glass-panel rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-white/15">
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
           <h3 class="text-lg font-black">✏️ Éditeur de questions (<span id="editor-modal-count">49</span>)</h3>
-          <p class="text-xs text-slate-400">Clique sur « Modifier » sur les questions avec badge 📷 pour importer tes photos du Doc.</p>
+          <p class="text-xs text-slate-400">Les photos sont affichées sur l'ordinateur externe — aucune image n'est stockée ici.</p>
         </div>
         <button onclick="closeEditorModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
       </div>
@@ -404,8 +334,6 @@
                 <option value="date">Date / Année</option>
                 <option value="closest">Au plus proche (nombre / date)</option>
                 <option value="cloze">Texte à trous (___)</option>
-                <option value="photo">Photo (nette)</option>
-                <option value="blur_photo">Photo floutée (défloutage live)</option>
               </select>
             </div>
             <div>
@@ -418,43 +346,14 @@
             </div>
           </div>
 
-          <div id="q-photo-fields" class="hidden rounded-2xl bg-slate-900/70 border border-fuchsia-500/25 p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-fuchsia-300">Média Photo</span>
-              <label class="px-3 py-1.5 rounded-xl text-xs font-bold bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/30 hover:bg-fuchsia-500/30 cursor-pointer transition">
-                📷 Importer une photo (auto-compressée)
-                <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
-              </label>
-            </div>
-            <input id="q-photo-url" type="text" placeholder="URL de la photo (https://...) ou import local" oninput="previewEditorPhoto()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm" />
-            <div id="q-blur-controls" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div>
-                <label class="block text-xs font-bold text-slate-400 mb-1">Flou initial (px)</label>
-                <input id="q-blur-start" type="number" min="8" max="60" value="28" oninput="previewEditorPhoto()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm" />
-              </div>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 pt-5 cursor-pointer">
-                <input id="q-blur-reveal" type="checkbox" checked onchange="previewEditorPhoto()" class="rounded accent-fuchsia-500" />
-                Défloutage progressif pendant le chrono
-              </label>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="quiz-photo-frame w-28 h-20 shrink-0">
-                <img id="q-photo-preview" src="https://placehold.co/320x200/131324/94a3b8?text=Apercu" alt="Aperçu éditeur" class="quiz-photo-img" />
-              </div>
-              <div id="q-photo-answer-mode-wrap" class="flex-1">
-                <label class="block text-xs font-bold text-slate-400 mb-1">Mode de réponse</label>
-                <select id="q-photo-answer-mode" onchange="togglePhotoAnswerMode()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm">
-                  <option value="qcm">QCM (choix unique)</option>
-                  <option value="text">Réponse libre + alias</option>
-                  <option value="closest">Au plus proche (date / chiffre)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1">Question (pour texte à trous, utilise ___)</label>
             <input id="q-prompt" type="text" required placeholder="Ex: Quel texte accompagne ce snap ? « J’ai un ___ »" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Repère écran externe (optionnel)</label>
+            <input id="q-external-screen" type="text" placeholder="Ex: Photo souvenir #6 (dossier externe)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm" />
           </div>
 
           <div id="q-qcm-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -510,7 +409,7 @@
         <button onclick="closeFirebaseModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
       </div>
       <p class="text-xs text-slate-400 leading-relaxed">
-        Pour jouer sur de vrais téléphones en soirée, colle la config de ton projet Firebase (Realtime Database activée). En mode Démo locale, tout tourne dans ce navigateur.
+        Colle la configuration de ton projet Firebase (Realtime Database activée) pour synchroniser les téléphones en temps réel.
       </p>
       <textarea id="firebase-config-input" rows="7" placeholder='{
   "apiKey": "...",
@@ -529,71 +428,72 @@
 
   <script>
     const STORAGE_KEYS = {
-      questions: 'band_questions_cowboys_v1',
+      questions: 'band_questions_cowboys_noimg_v1',
       firebase: 'band_firebase_cfg_v1'
     };
 
     const CHECKPOINT_INTERVAL = 5;
 
-    const PLACEHOLDER_PHOTO = (label) => `https://placehold.co/960x540/1e1b4b/f8fafc?text=${encodeURIComponent(label)}`;
-
     const DEFAULT_QUESTIONS = [
       // #1 OBLIGATOIRE EN PREMIÈRE POSITION
       { id: 'cw_01', type: 'qcm', prompt: 'Qui a trouvé le nom du groupe des “Cowboys” ?', options: ['Antoine', 'François', 'Félix', 'Gabriel'], correctIndex: 1, duration: 20, note: 'Bien joué François !' },
 
-      // 48 AUTRES QUESTIONS MÉLANGÉES
+      // 48 AUTRES QUESTIONS MÉLANGÉES (photos affichées sur l'ordi externe)
       { id: 'cw_18', type: 'qcm', prompt: 'Sur quelle île François part-il travailler pendant un an en 2027 ?', options: ['Padawan', 'Palawan', 'Karawan', 'Balawan'], correctIndex: 1, duration: 20, note: 'Palawan aux Philippines.' },
-      { id: 'cw_44', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #6 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '16/04/2018', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_44', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #6', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '16/04/2018', duration: 25, note: 'Au plus proche de la date exacte !' },
       { id: 'cw_07', type: 'closest', closestKind: 'number', prompt: 'Combien de kilomètres ont été parcourus lors de Zebi-cyclette 2021, aka ZebItalie ?', answer: '826', unit: 'km', duration: 22, note: '826 km au compteur — point au plus proche !' },
       { id: 'cw_32', type: 'multi_qcm', prompt: 'Quels points communs ont François et Aymeric ?', options: ['Ils se sont tous les 2 fait poser des points de suture au crâne', 'Ils ont joué dans le même club de foot', 'Ils ont une sœur qui s’appelle Blanche', 'Ils ont un casier judiciaire'], correctIndices: [1, 2], duration: 25, note: 'Même club de foot et une sœur prénommée Blanche !' },
-      { id: 'cw_13', type: 'photo', prompt: 'Quel texte accompagne ce snap ? « J’ai un ___ »', photoUrl: PLACEHOLDER_PHOTO('Snap "J ai un ..." (a importer)'), needsPhoto: true, answerMode: 'text', answer: 'leger starbisme', aliases: ['léger starbisme', 'leger strabisme', 'léger strabisme', 'starbisme', 'strabisme'], duration: 22, note: '« J’ai un léger starbisme » (la faute fait partie de la légende).' },
+      { id: 'cw_13', type: 'text', externalScreen: 'Snap « J’ai un ___ »', prompt: 'Quel texte accompagne ce snap ? « J’ai un ___ »', answer: 'leger starbisme', aliases: ['léger starbisme', 'leger strabisme', 'léger strabisme', 'starbisme', 'strabisme'], duration: 22, note: '« J’ai un léger starbisme » (la faute fait partie de la légende).' },
       { id: 'cw_26', type: 'text', prompt: 'QUESTION POUR LES COPINES — À qui appartient ce surnom : Electrochillwave59 ?', answer: 'aymeric', aliases: ['aymeric jubin'], duration: 20, note: 'C’est Aymeric !' },
-      { id: 'cw_39', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #1 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '16/06/2020', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_39', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #1', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '16/06/2020', duration: 25, note: 'Au plus proche de la date exacte !' },
       { id: 'cw_21', type: 'qcm', prompt: 'À quoi Gabriel compare-t-il les deux pintes de bière qu’il a en main avant de finir à la Croix-Rouge ?', options: ['Aux deux miches de la boulangère', 'Aux réacteurs de la fusée Ariane', 'Aux verres de trop', 'Au Ying et au Yang'], correctIndex: 1, duration: 22, note: 'Aux réacteurs de la fusée Ariane !' },
       { id: 'cw_11', type: 'text', prompt: 'Comment s’appelle la maman d’Eloi ?', answer: 'anne-pierre', aliases: ['anne pierre', 'annepierre'], duration: 20, note: 'Anne-Pierre.' },
-      { id: 'cw_47', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #9 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '22/11/2017', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_47', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #9', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '22/11/2017', duration: 25, note: 'Au plus proche de la date exacte !' },
       { id: 'cw_34', type: 'qcm', prompt: 'Comment Eloi est-il devenu copain avec Aymeric et Louis ?', options: ['En jouant au foot dans la cour', 'En jouant à la balle au mur', 'Sur Dofus', 'En classe de SVT'], correctIndex: 1, duration: 20, note: 'En jouant à la balle au mur.' },
       { id: 'cw_16', type: 'text', prompt: 'Dans le jargon d’Antoine à l’ESSEC, comment appelle-t-on un cul sec ?', answer: 'un raoul', aliases: ['raoul', 'un raou', 'raou'], duration: 20, note: 'Un raoul (ou raou).' },
       { id: 'cw_29', type: 'qcm', prompt: 'Qu’est-ce qu’Eloi préfère lors d’un voyage à vélo ?', options: ['Les cols à 8 % de moyenne', 'Mettre une tempête à un pinsut en Colnago et tenue Rapha', 'Les rails du tramway de Clermont-Ferrand', 'Les karaokés dans les campings'], correctIndex: 2, duration: 22, note: 'Les rails du tramway de Clermont-Ferrand !' },
       { id: 'cw_04', type: 'text', prompt: 'Quelle est la date de naissance d’Aymeric ? (format JJ/MM)', answer: '21/10', aliases: ['21 10', '21 octobre', '21/10/1998', '21/10/1999'], duration: 20, note: 'Le 21/10 !' },
-      { id: 'cw_42', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #4 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '04/05/2018', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_42', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #4', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '04/05/2018', duration: 25, note: 'Au plus proche de la date exacte !' },
       { id: 'cw_23', type: 'multi_qcm', prompt: 'Quels Cowboys ont déjà eu un chat ?', options: ['Félix', 'Eloi', 'Louis', 'Déodat'], correctIndices: [0, 1, 2], duration: 22, note: 'Félix, Eloi et Louis !' },
-      { id: 'cw_09', type: 'photo', prompt: 'Qui se cache derrière cette photo ? (moitié basse)', photoUrl: PLACEHOLDER_PHOTO('Photo moitie basse (a importer)'), needsPhoto: true, answerMode: 'qcm', options: ['Déodat', 'Joseph', 'François', 'Louis'], correctIndex: 2, duration: 20, note: 'C’était François !' },
+      { id: 'cw_09', type: 'qcm', externalScreen: 'Photo moitié basse', prompt: 'Qui se cache derrière cette photo ? (moitié basse)', options: ['Déodat', 'Joseph', 'François', 'Louis'], correctIndex: 2, duration: 20, note: 'C’était François !' },
       { id: 'cw_36', type: 'closest', closestKind: 'number', prompt: 'Quel était le prix de la pinte de Filou au BAM à la grande époque ? (en €)', answer: '3.5', unit: '€', duration: 20, note: '3,50 € la pinte de Filou — point au plus proche !' },
       { id: 'cw_19', type: 'qcm', prompt: 'Qui a avoué vouloir une montre avec des chiffres parce qu’« avec juste les tirets j’arriverai jamais à lire l’heure » ?', options: ['Déodat', 'Hadrien', 'François', 'Aymeric'], correctIndex: 2, duration: 22, note: 'Signé François.' },
-      { id: 'cw_49', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #11 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '10/08/2017', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_49', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #11', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '10/08/2017', duration: 25, note: 'Au plus proche de la date exacte !' },
       { id: 'cw_14', type: 'qcm', prompt: 'Qui était dans la tente aux côtés de Gabriel lorsqu’il eut un émoi nocturne ?', options: ['Félix', 'Aymeric', 'Déodat', 'Eloi'], correctIndex: 3, duration: 20, note: 'C’était Eloi.' },
       { id: 'cw_31', type: 'qcm', prompt: 'Combien de tétons a Félix ?', options: ['1', '2', '3', '4'], correctIndex: 2, duration: 18, note: '3 tétons légendaires.' },
-      { id: 'cw_40', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #2 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '24/05/2020', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_40', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #2', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '24/05/2020', duration: 25, note: 'Au plus proche de la date exacte !' },
       { id: 'cw_06', type: 'qcm', prompt: 'Quel était le repas servi lors de la Saint-Sylvestre 2023 chez les Jubin ?', options: ['Lasagnes', 'Blanquette de veau', 'Carbonnade flamande', 'Welsh complet'], correctIndex: 2, duration: 20, note: 'Une bonne carbonnade flamande !' },
       { id: 'cw_27', type: 'text', prompt: 'QUESTION POUR LES COPINES — À qui appartient ce surnom : Vld Prono ?', answer: 'louis', aliases: ['vlad', 'vladimir'], duration: 20, note: 'C’est Louis !' },
       { id: 'cw_12', type: 'text', prompt: 'Dans l’aftermovie des premières vacances au ski à PSV, quelle phrase marque la transition entre les vidéos du ski et les vidéos des moments festifs ?', answer: 'et les soirees ;)', aliases: ['et les soirées ;)', 'et les soirees', 'et les soirées', 'et les soirees :)', 'et les soirées :)'], duration: 24, note: '« Et les soirées ;) » (points bonus avec le smiley !).' },
-      { id: 'cw_45', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #7 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '13/03/2018', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_45', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #7', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '13/03/2018', duration: 25, note: 'Au plus proche de la date exacte !' },
       { id: 'cw_24', type: 'qcm', prompt: 'Quel est le point commun entre les couples Aymeric / Alice et Eloi / Sandra ?', options: ['Le lieu de rencontre', 'La date de rencontre'], correctIndex: 1, duration: 20, note: 'La date de rencontre !' },
-      { id: 'cw_03', type: 'blur_photo', prompt: 'Qui se cache dans cette photo ?', photoUrl: PLACEHOLDER_PHOTO('Photo floutee Gabriel (a importer)'), needsPhoto: true, blurStart: 30, progressiveBlur: true, answerMode: 'qcm', options: ['François', 'Louis', 'Aymeric', 'Gabriel'], correctIndex: 3, duration: 24, note: 'C’était Gabriel !' },
+      { id: 'cw_03', type: 'qcm', externalScreen: 'Photo floutée Gabriel', prompt: 'Qui se cache dans cette photo ?', options: ['François', 'Louis', 'Aymeric', 'Gabriel'], correctIndex: 3, duration: 24, note: 'C’était Gabriel !' },
       { id: 'cw_37', type: 'qcm', prompt: 'À quel film Hadrien fait-il référence quand il veut sociabiliser ?', options: ['Interstellar', 'Avatar 1', 'Avatar 2', 'Avatar 3'], correctIndex: 2, duration: 20, note: 'Avatar 2.' },
       { id: 'cw_10', type: 'closest', closestKind: 'number', prompt: 'Combien de côtelettes Félix a-t-il mangées à Prades lors de Zebi 2023 ? (un agneau donne environ 26 côtelettes au total)', answer: '17', unit: 'côtelettes', duration: 22, note: '17 côtelettes englouties — point au plus proche !' },
-      { id: 'cw_48', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #10 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '29/08/2016', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_48', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #10', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '29/08/2016', duration: 25, note: 'Au plus proche de la date exacte !' },
       { id: 'cw_22', type: 'qcm', prompt: 'Quel Nouvel An des Cowboys n’a jamais existé ?', options: ['Paris', 'Rouen', 'Escalles', 'Bretagne'], correctIndex: 0, duration: 20, note: 'Paris n’a jamais eu lieu.' },
       { id: 'cw_15', type: 'date', prompt: 'En quelle année sommes-nous allés au festival “Belle-Île on Air” ?', answer: '2018', aliases: [], tolerance: 0, duration: 20, note: 'En 2018 !' },
       { id: 'cw_33', type: 'qcm', prompt: 'Qu’est-ce qui est le plus gras ?', options: ['Les maxi galettes du Istanbul Kebab', 'Un welsh du Georges V', 'Les cheveux de Déodat', 'L’humour de Bigard'], correctIndex: 2, duration: 20, note: 'Les cheveux de Déodat, sans contestation.' },
-      { id: 'cw_41', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #3 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '10/06/2018', duration: 25, note: 'Au plus proche de la date exacte !' },
-      { id: 'cw_28', type: 'photo', prompt: 'De quelles huîtres s’agit-il ?', photoUrl: PLACEHOLDER_PHOTO('Photo huitres (a importer)'), needsPhoto: true, answerMode: 'qcm', options: ['Celles qui ont fait démarrer l’année 2026 d’Alice la tête dans la cuvette', 'Celles offertes aux parents Jubin et financées par un maxi mot croisé gagnant de 50 € au PMU de St Briac', 'Celles pêchées par Gabriel alors qu’il devait ramasser des St-Jacques'], correctIndex: 1, duration: 25, note: 'Financées par un maxi mot croisé gagnant de 50 € au PMU de St Briac !' },
+      { id: 'cw_41', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #3', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '10/06/2018', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_28', type: 'qcm', externalScreen: 'Photo huîtres', prompt: 'De quelles huîtres s’agit-il ?', options: ['Celles qui ont fait démarrer l’année 2026 d’Alice la tête dans la cuvette', 'Celles offertes aux parents Jubin et financées par un maxi mot croisé gagnant de 50 € au PMU de St Briac', 'Celles pêchées par Gabriel alors qu’il devait ramasser des St-Jacques'], correctIndex: 1, duration: 25, note: 'Financées par un maxi mot croisé gagnant de 50 € au PMU de St Briac !' },
       { id: 'cw_02', type: 'date', prompt: 'En quelle année avons-nous été pour la première fois au ski à Puy-Saint-Vincent ?', answer: '2017', aliases: [], tolerance: 0, duration: 20, note: 'En 2017 !' },
-      { id: 'cw_38', type: 'photo', prompt: 'Dans la vidéo dont est tirée cette image, combien de prénoms Hadrien dit-il avant de finalement trouver celui de Déodat ?', photoUrl: PLACEHOLDER_PHOTO('Capture video Hadrien/Deodat (a importer)'), needsPhoto: true, answerMode: 'text', answer: '5', aliases: ['cinq', '5 prenoms', '5 prénoms'], duration: 22, note: '5 prénoms avant Déodat !' },
+      { id: 'cw_38', type: 'text', externalScreen: 'Capture vidéo Hadrien/Déodat', prompt: 'Dans la vidéo dont est tirée cette image, combien de prénoms Hadrien dit-il avant de finalement trouver celui de Déodat ?', answer: '5', aliases: ['cinq', '5 prenoms', '5 prénoms'], duration: 22, note: '5 prénoms avant Déodat !' },
       { id: 'cw_25', type: 'text', prompt: 'QUESTION POUR LES COPINES — À qui appartient ce surnom : Palissade ?', answer: 'antoine', aliases: ['antoine'], duration: 20, note: 'C’est Antoine !' },
-      { id: 'cw_46', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #8 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '18/12/2017', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_46', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #8', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '18/12/2017', duration: 25, note: 'Au plus proche de la date exacte !' },
       { id: 'cw_17', type: 'qcm', prompt: 'Combien de fiches vous donne Louis au 421 ?', options: ['2', '4', '6', '10'], correctIndex: 0, duration: 18, note: 'Seulement 2 fiches !' },
       { id: 'cw_30', type: 'text', prompt: 'D’après un célèbre penseur français amateur de beurre, on dit souvent que Vichy se trouve à combien d’heures de tout ?', answer: '4', aliases: ['4h', '4 heures', 'quatre', 'quatre heures'], duration: 20, note: 'À 4 heures de tout !' },
-      { id: 'cw_50', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #12 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '21/01/2022', duration: 25, note: 'Au plus proche de la date exacte !' },
+      { id: 'cw_50', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #12', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '21/01/2022', duration: 25, note: 'Au plus proche de la date exacte !' },
       { id: 'cw_20', type: 'qcm', prompt: 'Qui, en voulant “rattraper son retard” à un festival, a fini à la Croix-Rouge ?', options: ['Gabriel', 'Eloi', 'Félix', 'Joseph'], correctIndex: 0, duration: 20, note: 'Gabriel, évidemment.' },
       { id: 'cw_35', type: 'qcm', prompt: 'Quel jour étaient les déjeuners chez les Jubin ?', options: ['Mercredi', 'Jeudi', 'Vendredi'], correctIndex: 2, duration: 18, note: 'Le vendredi !' },
       { id: 'cw_15b', type: 'text', prompt: 'Comment s’appelait la délicieuse bière brassée par Gabriel ?', answer: 'la jubinouze', aliases: ['jubinouze', 'la jubinouse', 'jubinouse'], duration: 20, note: 'La Jubinouze / Jubinouse !' },
-      { id: 'cw_43', type: 'photo', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', photoUrl: PLACEHOLDER_PHOTO('Photo souvenir #5 (a importer)'), needsPhoto: true, answerMode: 'closest', closestKind: 'date', answer: '03/05/2018', duration: 25, note: 'Au plus proche de la date exacte !' }
+      { id: 'cw_43', type: 'closest', closestKind: 'date', externalScreen: 'Photo souvenir #5', prompt: 'De quand date cette photo ? (format JJ/MM/AAAA)', answer: '03/05/2018', duration: 25, note: 'Au plus proche de la date exacte !' }
     ];
 
-    const BOT_NAMES = ['François', 'Gabriel', 'Félix', 'Aymeric', 'Déodat', 'Louis', 'Hadrien', 'Joseph', 'Antoine'];
     const AVATARS = ['🤠', '🦊', '🍺', '🎿', '🚴', '🛸', '🦄', '🔥', '🪩', '⚡'];
+
+    function cloneData(val) {
+      return typeof structuredClone === 'function' ? structuredClone(val) : JSON.parse(JSON.stringify(val));
+    }
 
     function readStorage(key, fallback) {
       try {
@@ -610,14 +510,9 @@
       } catch (_) {}
     }
 
-    let questions = readStorage(STORAGE_KEYS.questions, null) || structuredClone(DEFAULT_QUESTIONS);
+    let questions = readStorage(STORAGE_KEYS.questions, null) || cloneData(DEFAULT_QUESTIONS);
     let firebaseConfig = readStorage(STORAGE_KEYS.firebase, null);
-    let demoMode = true;
     let soundEnabled = true;
-    let playerPhotoHidden = false;
-    let autoAdvanceEnabled = false;
-    let autoAdvanceTimer = null;
-    let mcPanelCollapsed = false;
     let selectedMultiOptions = new Set();
 
     let roomCode = generateRoomCode();
@@ -670,36 +565,6 @@
       return code;
     }
 
-    function getJoinUrl() {
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', roomCode);
-      url.searchParams.set('mode', 'player');
-      return url.toString();
-    }
-
-    function copyJoinLink() {
-      const link = getJoinUrl();
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(link).then(() => showToast('Lien copié !')).catch(() => fallbackCopy(link));
-      } else {
-        fallbackCopy(link);
-      }
-    }
-
-    function fallbackCopy(link) {
-      const temp = document.createElement('textarea');
-      temp.value = link;
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand('copy');
-        showToast('Lien copié !');
-      } catch (_) {
-        showToast('Copie impossible sur ce navigateur');
-      }
-      document.body.removeChild(temp);
-    }
-
     function playTone(freq, durationSec = 0.18, type = 'sine') {
       if (!soundEnabled) return;
       try {
@@ -743,35 +608,18 @@
 
     function updateConnectionBadge() {
       const badge = document.getElementById('connection-badge');
-      const label = document.getElementById('demo-toggle-label');
       const roomBadge = document.getElementById('room-badge');
-      if (roomBadge) {
-        roomBadge.textContent = `SALON ${roomCode}`;
-        roomBadge.classList.remove('hidden');
-      }
-      if (!demoMode && firebaseDb) {
+      const mcCode = document.getElementById('mc-room-code');
+      if (roomBadge) roomBadge.textContent = `SALON ${roomCode}`;
+      if (mcCode) mcCode.textContent = roomCode;
+
+      if (firebaseDb) {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Firebase Live';
-        if (label) label.textContent = 'Live ON';
       } else {
-        demoMode = true;
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Mode Démo locale';
-        if (label) label.textContent = 'Démo ON';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Local';
       }
-    }
-
-    function toggleDemoMode() {
-      if (demoMode && !firebaseConfig) {
-        openFirebaseModal();
-        showToast('Colle ta config Firebase pour le mode Live');
-        return;
-      }
-      demoMode = !demoMode;
-      if (!demoMode && firebaseConfig) connectFirebase();
-      else disconnectFirebase();
-      updateConnectionBadge();
-      renderAll();
     }
 
     function openFirebaseModal() {
@@ -785,7 +633,6 @@
       try { localStorage.removeItem(STORAGE_KEYS.firebase); } catch (_) {}
       document.getElementById('firebase-config-input').value = '';
       disconnectFirebase();
-      demoMode = true;
       updateConnectionBadge();
       showToast('Config Firebase effacée');
     }
@@ -797,7 +644,6 @@
         if (!cfg.databaseURL) throw new Error('databaseURL manquant');
         firebaseConfig = cfg;
         writeStorage(STORAGE_KEYS.firebase, cfg);
-        demoMode = false;
         closeFirebaseModal();
         await connectFirebase();
         updateConnectionBadge();
@@ -838,9 +684,8 @@
           renderAll();
         });
       } catch (_) {
-        demoMode = true;
         firebaseDb = null;
-        showToast('Connexion Firebase échouée, retour en Démo');
+        showToast('Connexion Firebase échouée');
       }
     }
 
@@ -854,7 +699,7 @@
 
     function syncRoomState(patch) {
       roomState = { ...roomState, ...patch };
-      if (!demoMode && firebaseDb) firebaseDb.update(firebaseDb.roomRef, patch).catch(() => {});
+      if (firebaseDb) firebaseDb.update(firebaseDb.roomRef, patch).catch(() => {});
       renderAll();
     }
 
@@ -866,15 +711,14 @@
 
       if (/^[A-Z]{4}$/.test(codeInput) && codeInput !== roomCode) {
         roomCode = codeInput;
-        if (!demoMode && firebaseConfig) connectFirebase();
+        if (firebaseConfig) connectFirebase();
       }
 
       roomState.players[playerId] = {
         id: playerId,
         name: nameInput,
         avatar: playerAvatar,
-        score: roomState.players[playerId]?.score || 0,
-        isBot: false
+        score: roomState.players[playerId]?.score || 0
       };
 
       syncRoomState({ players: roomState.players });
@@ -883,59 +727,8 @@
       showToast(`Bienvenue ${nameInput} !`);
     }
 
-    function openQrModal() { renderQRCode(); document.getElementById('qr-modal').classList.remove('hidden'); }
-    function closeQrModal() { document.getElementById('qr-modal').classList.add('hidden'); }
-
-    function toggleMcDrawer() {
-      mcPanelCollapsed = !mcPanelCollapsed;
-      const actions = document.getElementById('mc-actions');
-      const timerWrap = document.getElementById('host-timer-wrap');
-      actions.classList.toggle('hidden', mcPanelCollapsed);
-      if (mcPanelCollapsed) timerWrap.classList.add('hidden');
-      else if (roomState.phase === 'question') timerWrap.classList.remove('hidden');
-    }
-
-    function toggleAutoAdvance() {
-      autoAdvanceEnabled = document.getElementById('mc-auto-advance').checked;
-      showToast(autoAdvanceEnabled ? 'Passage auto activé (5s après révélation)' : 'Passage auto désactivé');
-    }
-
-    function renderQRCode() {
-      const container = document.getElementById('qrcode-container');
-      const link = getJoinUrl();
-      document.getElementById('host-join-url').textContent = link;
-      document.getElementById('host-room-code').textContent = roomCode;
-      container.innerHTML = '';
-      if (typeof QRCode !== 'undefined') {
-        new QRCode(container, {
-          text: link,
-          width: 176,
-          height: 176,
-          colorDark: '#090912',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      }
-    }
-
-    function addSimulatedBot() {
-      const usedNames = new Set(Object.values(roomState.players).map(p => p.name));
-      const available = BOT_NAMES.filter(n => !usedNames.has(n.trim()));
-      const name = (available[0] || `Cowboy${Object.keys(roomState.players).length + 1}`).trim();
-      const id = 'bot_' + Math.random().toString(36).slice(2, 7);
-      const avatar = AVATARS[Object.keys(roomState.players).length % AVATARS.length];
-      roomState.players[id] = { id, name, avatar, score: 0, isBot: true };
-      syncRoomState({ players: roomState.players });
-      playTone(660, 0.12);
-      showToast(`${name} a rejoint le salon`);
-    }
-
     function hostStartQuiz() {
       if (!questions.length) return showToast('Ajoute au moins une question !');
-      if (Object.keys(roomState.players).length === 0) {
-        addSimulatedBot();
-        addSimulatedBot();
-      }
       Object.values(roomState.players).forEach(p => { p.score = 0; });
       roomState.answers = {};
       roomState.lastCheckpointRanks = {};
@@ -947,7 +740,6 @@
       const q = questions[index];
       const duration = Number(q.duration) || 20;
       const startTime = Date.now();
-      playerPhotoHidden = false;
       selectedMultiOptions = new Set();
 
       syncRoomState({
@@ -960,44 +752,10 @@
       });
 
       startCountdownTimer();
-      scheduleBotsAnswers(index, q, duration);
     }
 
     function isClosestQuestion(q) {
-      return q.type === 'closest' || ((q.type === 'photo' || q.type === 'blur_photo') && q.answerMode === 'closest');
-    }
-
-    function scheduleBotsAnswers(qIndex, q, duration) {
-      Object.values(roomState.players).forEach(p => {
-        if (!p.isBot) return;
-        const delayMs = 1800 + Math.random() * Math.min(duration * 650, 9000);
-        setTimeout(() => {
-          if (roomState.phase !== 'question' || roomState.questionIndex !== qIndex) return;
-          const elapsedSec = Math.min(duration, (Date.now() - roomState.questionStartTime) / 1000);
-          const ratio = Math.max(0, 1 - elapsedSec / duration);
-
-          if (isClosestQuestion(q)) {
-            let botGuess = q.answer;
-            if (q.closestKind === 'date') {
-              const baseDays = parseFrDateToDays(q.answer);
-              if (baseDays !== null) {
-                const offset = Math.round((Math.random() - 0.5) * 400);
-                const d = new Date((baseDays + offset) * 86400000);
-                botGuess = `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
-              }
-            } else {
-              const target = parseNumericGuess(q.answer) || 10;
-              const delta = Math.round((Math.random() - 0.45) * Math.max(2, target * 0.35));
-              botGuess = String(Math.max(0, +(target + delta).toFixed(1)));
-            }
-            recordPlayerAnswer(p.id, false, 0, qIndex, botGuess, ratio);
-          } else {
-            const isCorrect = Math.random() < 0.65;
-            const points = isCorrect ? Math.round(500 + 500 * ratio) : 0;
-            recordPlayerAnswer(p.id, isCorrect, points, qIndex, null, ratio);
-          }
-        }, delayMs);
-      });
+      return q.type === 'closest';
     }
 
     function resolveClosestWinners(qIndex, q) {
@@ -1041,7 +799,7 @@
           ans.scored = true;
           ans.diffLabel = diff === 0 ? 'Pile poil ! (1000 pts)' : `À ${diff} j (-${diff * 2} pts)`;
           if (player) player.score = (player.score || 0) + pts;
-          if (!demoMode && firebaseDb && pts > 0) {
+          if (firebaseDb && pts > 0) {
             const scoreRef = firebaseDb.ref(firebaseDb.db, `rooms/${roomCode}/players/${pId}/score`);
             firebaseDb.runTransaction(scoreRef, (curr) => (Number(curr) || 0) + pts).catch(() => {});
           }
@@ -1058,7 +816,7 @@
           ans.diffLabel = minDiff === 0 ? 'Pile poil !' : `Écart : ${+minDiff.toFixed(2)}`;
           const player = roomState.players[pId];
           if (player) player.score = (player.score || 0) + bonus;
-          if (!demoMode && firebaseDb) {
+          if (firebaseDb) {
             const scoreRef = firebaseDb.ref(firebaseDb.db, `rooms/${roomCode}/players/${pId}/score`);
             firebaseDb.runTransaction(scoreRef, (curr) => (Number(curr) || 0) + bonus).catch(() => {});
           }
@@ -1070,7 +828,6 @@
 
     function hostRevealAnswer() {
       clearInterval(timerInterval);
-      clearTimeout(autoAdvanceTimer);
       const qIndex = roomState.questionIndex;
       const q = questions[qIndex];
       if (q && isClosestQuestion(q)) {
@@ -1078,11 +835,6 @@
       }
       syncRoomState({ phase: 'reveal', answers: roomState.answers, players: roomState.players });
       playTone(587, 0.18);
-      if (autoAdvanceEnabled) {
-        autoAdvanceTimer = setTimeout(() => {
-          if (roomState.phase === 'reveal') hostNextQuestion();
-        }, 5000);
-      }
     }
 
     function shouldShowCheckpointAfter(qIndex) {
@@ -1091,17 +843,11 @@
     }
 
     function hostNextQuestion() {
-      clearTimeout(autoAdvanceTimer);
       const currentIdx = roomState.questionIndex;
 
       if (roomState.phase === 'reveal' && shouldShowCheckpointAfter(currentIdx)) {
         syncRoomState({ phase: 'checkpoint' });
         playTone(659, 0.2, 'triangle');
-        if (autoAdvanceEnabled) {
-          autoAdvanceTimer = setTimeout(() => {
-            if (roomState.phase === 'checkpoint') hostNextQuestion();
-          }, 6000);
-        }
         return;
       }
 
@@ -1125,7 +871,6 @@
 
     function hostRestartQuiz() {
       clearInterval(timerInterval);
-      clearTimeout(autoAdvanceTimer);
       Object.values(roomState.players).forEach(p => { p.score = 0; });
       syncRoomState({ phase: 'lobby', questionIndex: 0, answers: {}, lastCheckpointRanks: {}, players: roomState.players });
       showToast('Partie réinitialisée');
@@ -1144,34 +889,8 @@
         if (textEl) textEl.textContent = `${Math.ceil(remaining)}s`;
         if (barEl) barEl.style.width = `${pct}%`;
 
-        updateBlurImages(remaining / roomState.duration, false);
         if (remaining <= 0) hostRevealAnswer();
       }, 120);
-    }
-
-    function computeBlurPx(q, ratioRemaining, isRevealed) {
-      if (q.type !== 'blur_photo') return 0;
-      if (isRevealed) return 0;
-      const startBlur = Number(q.blurStart ?? 28);
-      if (q.progressiveBlur === false) return startBlur;
-      const progress = Math.min(1, Math.max(0, 1 - ratioRemaining));
-      return Math.max(2, Math.round(startBlur * (1 - progress * 0.92)));
-    }
-
-    function updateBlurImages(ratioRemaining = 1, isRevealed = false) {
-      const q = questions[roomState.questionIndex];
-      if (!q || q.type !== 'blur_photo') return;
-      const blurPx = computeBlurPx(q, ratioRemaining, isRevealed);
-      const playerImg = document.getElementById('player-photo-img');
-      const playerStatus = document.getElementById('player-blur-status');
-      if (playerImg) playerImg.style.filter = `blur(${Math.max(0, Math.round(blurPx * 0.75))}px)`;
-      if (playerStatus) playerStatus.textContent = isRevealed ? 'Photo révélée !' : `Flou : ${blurPx}px`;
-    }
-
-    function togglePlayerPhotoVisibility() {
-      playerPhotoHidden = !playerPhotoHidden;
-      const img = document.getElementById('player-photo-img');
-      if (img) img.parentElement.classList.toggle('hidden', playerPhotoHidden);
     }
 
     function evaluateAnswer(q, rawInput) {
@@ -1180,7 +899,7 @@
         const picked = [...(Array.isArray(rawInput) ? rawInput : [])].map(Number).sort((a, b) => a - b);
         return expected.length > 0 && expected.length === picked.length && expected.every((v, i) => v === picked[i]);
       }
-      if (q.type === 'qcm' || ((q.type === 'photo' || q.type === 'blur_photo') && q.answerMode === 'qcm')) {
+      if (q.type === 'qcm') {
         return Number(rawInput) === Number(q.correctIndex);
       }
       if (q.type === 'date') {
@@ -1241,7 +960,7 @@
       const player = roomState.players[pId];
       if (player) player.score = (player.score || 0) + points;
 
-      if (!demoMode && firebaseDb) {
+      if (firebaseDb) {
         const ansRef = firebaseDb.ref(firebaseDb.db, `rooms/${roomCode}/answers/${qIndex}/${pId}`);
         firebaseDb.set(ansRef, payload).catch(() => {});
         if (points > 0) {
@@ -1269,9 +988,18 @@
     function renderHost() {
       const sorted = getSortedPlayers();
       const qIndex = roomState.questionIndex;
+      const currentQ = questions[qIndex];
 
-      document.getElementById('host-room-code').textContent = roomCode;
       document.getElementById('mc-question-counter').textContent = `${Math.min(qIndex + 1, Math.max(1, questions.length))} / ${questions.length}`;
+
+      const banner = document.getElementById('mc-external-screen-banner');
+      const bannerText = document.getElementById('mc-external-screen-text');
+      if (currentQ?.externalScreen && roomState.phase !== 'lobby' && roomState.phase !== 'finished') {
+        banner.classList.remove('hidden');
+        bannerText.textContent = `À afficher sur l'ordi externe : ${currentQ.externalScreen}`;
+      } else {
+        banner.classList.add('hidden');
+      }
 
       const playersGrid = document.getElementById('host-players-grid');
       if (playersGrid) {
@@ -1281,7 +1009,6 @@
             <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white/10 border border-white/10 font-bold text-xs animate-pop">
               <span>${p.avatar || '🤠'}</span>
               <span>${escapeHtml(p.name)}</span>
-              ${p.isBot ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">BOT</span>' : ''}
             </div>
           `).join('');
       }
@@ -1317,7 +1044,7 @@
         phaseLabel.textContent = `Salle d'attente (${sorted.length} joueurs)`;
       } else if (roomState.phase === 'question') {
         btnReveal.classList.remove('hidden');
-        if (!mcPanelCollapsed) timerWrap.classList.remove('hidden');
+        timerWrap.classList.remove('hidden');
         const ansCount = Object.keys(roomState.answers[qIndex] || {}).length;
         document.getElementById('host-answers-count').textContent = `${ansCount} / ${sorted.length} réponses`;
         phaseLabel.textContent = `Question ${qIndex + 1} en cours`;
@@ -1351,11 +1078,10 @@
     }
 
     function formatExpectedAnswer(q) {
-      const isPhotoType = q.type === 'photo' || q.type === 'blur_photo';
       if (q.type === 'multi_qcm') {
         return (q.correctIndices || []).map(idx => q.options?.[idx]).filter(Boolean).join(' + ');
       }
-      if (q.type === 'qcm' || (isPhotoType && q.answerMode === 'qcm')) {
+      if (q.type === 'qcm') {
         return q.options?.[q.correctIndex] ?? '';
       }
       return `${q.answer}${q.unit ? ' ' + q.unit : ''}`;
@@ -1446,8 +1172,7 @@
       const q = questions[qIndex] || questions[0];
       if (!q) return;
       const myAns = roomState.answers[qIndex]?.[playerId];
-      const isPhotoType = q.type === 'photo' || q.type === 'blur_photo';
-      const useSingleQcm = q.type === 'qcm' || (isPhotoType && q.answerMode === 'qcm');
+      const useSingleQcm = q.type === 'qcm';
       const useMultiQcm = q.type === 'multi_qcm';
       const closestMode = isClosestQuestion(q);
 
@@ -1478,35 +1203,22 @@
           revealBox.classList.remove('hidden');
           document.getElementById('mobile-reveal-answer').textContent = formatExpectedAnswer(q);
           document.getElementById('mobile-reveal-note').textContent = q.note || '';
-          const rPhotoWrap = document.getElementById('mobile-reveal-photo-wrap');
-          if (isPhotoType && q.photoUrl) {
-            rPhotoWrap.classList.remove('hidden');
-            document.getElementById('mobile-reveal-photo').src = q.photoUrl;
-          } else {
-            rPhotoWrap.classList.add('hidden');
-          }
         } else {
           revealBox.classList.add('hidden');
         }
       } else {
         qCard.classList.remove('hidden');
         document.getElementById('player-q-counter').textContent = `Question ${qIndex + 1} / ${questions.length}`;
-        const typeLabels = { qcm: 'QCM', multi_qcm: 'Choix multiples', text: 'Réponse libre', date: 'Date', closest: 'Au plus proche', cloze: 'Texte à trous', photo: 'Photo', blur_photo: 'Photo floutée' };
+        const typeLabels = { qcm: 'QCM', multi_qcm: 'Choix multiples', text: 'Réponse libre', date: 'Date', closest: 'Au plus proche', cloze: 'Texte à trous' };
         document.getElementById('player-q-type').textContent = typeLabels[q.type] || q.type;
         document.getElementById('player-q-prompt').textContent = q.prompt;
 
-        const photoWrap = document.getElementById('player-photo-wrap');
-        const photoImg = document.getElementById('player-photo-img');
-        if (isPhotoType && q.photoUrl) {
-          photoWrap.classList.remove('hidden');
-          photoImg.src = q.photoUrl;
-          photoImg.parentElement.classList.toggle('hidden', playerPhotoHidden);
-          const ratioRemaining = roomState.duration ? Math.max(0, (roomState.duration - (Date.now() - roomState.questionStartTime) / 1000) / roomState.duration) : 0;
-          const blurPx = computeBlurPx(q, ratioRemaining, false);
-          photoImg.style.filter = `blur(${Math.max(0, Math.round(blurPx * 0.75))}px)`;
-          document.getElementById('player-blur-status').textContent = q.type === 'blur_photo' ? `Flou : ${blurPx}px` : 'Photo nette';
+        const hintEl = document.getElementById('player-screen-hint');
+        if (q.externalScreen) {
+          hintEl.textContent = '🖥️ Regarde l’écran externe pour cette question.';
+          hintEl.classList.remove('hidden');
         } else {
-          photoWrap.classList.add('hidden');
+          hintEl.classList.add('hidden');
         }
 
         const area = document.getElementById('player-answer-area');
@@ -1565,70 +1277,26 @@
 
     function toggleEditorFields() {
       const type = document.getElementById('q-type').value;
-      const isPhoto = type === 'photo' || type === 'blur_photo';
-      const isBlur = type === 'blur_photo';
-      const photoMode = document.getElementById('q-photo-answer-mode').value;
-      const useSingleQcm = type === 'qcm' || (isPhoto && photoMode === 'qcm');
+      const useSingleQcm = type === 'qcm';
       const useMultiQcm = type === 'multi_qcm';
       const useQcm = useSingleQcm || useMultiQcm;
 
-      document.getElementById('q-photo-fields').classList.toggle('hidden', !isPhoto);
-      document.getElementById('q-blur-controls').classList.toggle('hidden', !isBlur);
       document.getElementById('q-qcm-fields').classList.toggle('hidden', !useQcm);
       document.getElementById('q-single-correct-wrap').classList.toggle('hidden', !useSingleQcm);
       document.getElementById('q-multi-correct-wrap').classList.toggle('hidden', !useMultiQcm);
       document.getElementById('q-text-fields').classList.toggle('hidden', useQcm);
       document.getElementById('q-tolerance-wrap').classList.toggle('hidden', type !== 'date');
-      previewEditorPhoto();
-    }
-
-    function togglePhotoAnswerMode() { toggleEditorFields(); }
-
-    function previewEditorPhoto() {
-      const type = document.getElementById('q-type').value;
-      const url = document.getElementById('q-photo-url').value.trim();
-      const preview = document.getElementById('q-photo-preview');
-      if (!preview) return;
-      preview.src = url || 'https://placehold.co/320x200/131324/94a3b8?text=Apercu';
-      const blurStart = Number(document.getElementById('q-blur-start').value || 28);
-      preview.style.filter = type === 'blur_photo' ? `blur(${Math.min(18, Math.round(blurStart * 0.45))}px)` : 'none';
-    }
-
-    function handlePhotoUpload(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 960;
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          document.getElementById('q-photo-url').value = canvas.toDataURL('image/jpeg', 0.72);
-          previewEditorPhoto();
-          showToast('Photo compressée et ajoutée !');
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
     }
 
     function resetQuestionForm() {
       document.getElementById('q-edit-index').value = '-1';
       document.getElementById('editor-form-title').textContent = 'Nouvelle question';
-      ['q-prompt', 'q-photo-url', 'q-opt-0', 'q-opt-1', 'q-opt-2', 'q-opt-3', 'q-answer', 'q-aliases', 'q-note'].forEach(id => {
+      ['q-prompt', 'q-external-screen', 'q-opt-0', 'q-opt-1', 'q-opt-2', 'q-opt-3', 'q-answer', 'q-aliases', 'q-note'].forEach(id => {
         document.getElementById(id).value = '';
       });
       [0, 1, 2, 3].forEach(i => { document.getElementById(`q-multi-${i}`).checked = false; });
-      document.getElementById('q-blur-start').value = '28';
-      document.getElementById('q-blur-reveal').checked = true;
-      document.getElementById('q-photo-answer-mode').value = 'qcm';
       document.getElementById('q-duration').value = '20';
       document.getElementById('q-tolerance').value = '0';
-      previewEditorPhoto();
     }
 
     function saveQuestionFromForm(e) {
@@ -1636,33 +1304,25 @@
       const idx = Number(document.getElementById('q-edit-index').value);
       const type = document.getElementById('q-type').value;
       const prompt = document.getElementById('q-prompt').value.trim();
+      const externalScreen = document.getElementById('q-external-screen').value.trim();
       const duration = Number(document.getElementById('q-duration').value) || 20;
       const note = document.getElementById('q-note').value.trim();
-      const isPhotoType = type === 'photo' || type === 'blur_photo';
-      const answerMode = isPhotoType ? document.getElementById('q-photo-answer-mode').value : type;
       const existing = idx >= 0 ? questions[idx] : {};
 
       const item = { id: existing.id || 'q_' + Date.now(), type, prompt, duration, note };
-      if (isPhotoType) {
-        item.photoUrl = document.getElementById('q-photo-url').value.trim();
-        item.answerMode = answerMode;
-        item.needsPhoto = item.photoUrl.includes('placehold.co');
-        if (type === 'blur_photo') {
-          item.blurStart = Number(document.getElementById('q-blur-start').value) || 28;
-          item.progressiveBlur = document.getElementById('q-blur-reveal').checked;
-        }
-      }
-      if (answerMode === 'qcm') {
+      if (externalScreen) item.externalScreen = externalScreen;
+
+      if (type === 'qcm') {
         item.options = [0, 1, 2, 3].map(i => document.getElementById(`q-opt-${i}`).value.trim()).filter(Boolean);
         item.correctIndex = Number(document.getElementById('q-correct-index').value);
-      } else if (answerMode === 'multi_qcm') {
+      } else if (type === 'multi_qcm') {
         item.options = [0, 1, 2, 3].map(i => document.getElementById(`q-opt-${i}`).value.trim()).filter(Boolean);
         item.correctIndices = [0, 1, 2, 3].filter(i => document.getElementById(`q-multi-${i}`).checked);
       } else {
         item.answer = document.getElementById('q-answer').value.trim();
         item.aliases = document.getElementById('q-aliases').value.split(',').map(s => s.trim()).filter(Boolean);
         if (type === 'date') item.tolerance = Number(document.getElementById('q-tolerance').value) || 0;
-        if (answerMode === 'closest') {
+        if (type === 'closest') {
           item.closestKind = existing.closestKind || (item.answer.includes('/') ? 'date' : 'number');
           if (existing.unit) item.unit = existing.unit;
         }
@@ -1680,33 +1340,30 @@
 
     function editQuestionAt(idx) {
       const q = questions[idx];
+      const mappedType = (q.type === 'photo' || q.type === 'blur_photo')
+        ? (q.answerMode === 'qcm' ? 'qcm' : (q.answerMode === 'closest' ? 'closest' : 'text'))
+        : q.type;
+
       document.getElementById('q-edit-index').value = idx;
       document.getElementById('editor-form-title').textContent = `Modifier la question #${idx + 1}`;
-      document.getElementById('q-type').value = q.type;
+      document.getElementById('q-type').value = mappedType;
       document.getElementById('q-duration').value = q.duration || 20;
       document.getElementById('q-prompt').value = q.prompt || '';
+      document.getElementById('q-external-screen').value = q.externalScreen || q.photoLabel || '';
       document.getElementById('q-note').value = q.note || '';
-      document.getElementById('q-photo-url').value = q.photoUrl || '';
-      document.getElementById('q-blur-start').value = q.blurStart ?? 28;
-      document.getElementById('q-blur-reveal').checked = q.progressiveBlur !== false;
-      document.getElementById('q-photo-answer-mode').value = q.answerMode || 'qcm';
       toggleEditorFields();
 
-      const isPhotoType = q.type === 'photo' || q.type === 'blur_photo';
-      const useSingleQcm = q.type === 'qcm' || (isPhotoType && (q.answerMode || 'qcm') === 'qcm');
-      const useMultiQcm = q.type === 'multi_qcm';
-
-      if (useSingleQcm || useMultiQcm) {
+      if (mappedType === 'qcm' || mappedType === 'multi_qcm') {
         [0, 1, 2, 3].forEach(i => { const el = document.getElementById(`q-opt-${i}`); if (el) el.value = q.options?.[i] || ''; });
-        if (useSingleQcm) document.getElementById('q-correct-index').value = q.correctIndex || 0;
-        if (useMultiQcm) {
+        if (mappedType === 'qcm') document.getElementById('q-correct-index').value = q.correctIndex || 0;
+        if (mappedType === 'multi_qcm') {
           const set = new Set((q.correctIndices || []).map(Number));
           [0, 1, 2, 3].forEach(i => { document.getElementById(`q-multi-${i}`).checked = set.has(i); });
         }
       } else {
         document.getElementById('q-answer').value = q.answer || '';
         document.getElementById('q-aliases').value = (q.aliases || []).join(', ');
-        if (q.type === 'date') document.getElementById('q-tolerance').value = q.tolerance || 0;
+        if (mappedType === 'date') document.getElementById('q-tolerance').value = q.tolerance || 0;
       }
     }
 
@@ -1722,11 +1379,11 @@
       const list = document.getElementById('editor-questions-list');
       list.innerHTML = questions.map((q, i) => {
         const ansPreview = formatExpectedAnswer(q);
-        const photoBadge = q.needsPhoto ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">📷 Photo manquante</span>' : '';
+        const screenBadge = q.externalScreen ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">🖥️ ${escapeHtml(q.externalScreen)}</span>` : '';
         return `
           <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
             <div class="min-w-0">
-              <div class="text-[11px] font-bold uppercase text-fuchsia-300">#${i + 1} • ${q.type} • ${q.duration || 20}s ${photoBadge}</div>
+              <div class="text-[11px] font-bold uppercase text-fuchsia-300">#${i + 1} • ${q.type} • ${q.duration || 20}s ${screenBadge}</div>
               <div class="text-sm font-semibold truncate">${escapeHtml(q.prompt)}</div>
               <div class="text-[11px] text-emerald-300/90 truncate">Rép. : ${escapeHtml(ansPreview)}</div>
             </div>
@@ -1741,11 +1398,11 @@
 
     function persistQuestions() {
       writeStorage(STORAGE_KEYS.questions, questions);
-      if (!demoMode && firebaseDb) firebaseDb.update(firebaseDb.roomRef, { questions }).catch(() => {});
+      if (firebaseDb) firebaseDb.update(firebaseDb.roomRef, { questions }).catch(() => {});
     }
 
     function resetDefaultQuestions() {
-      questions = structuredClone(DEFAULT_QUESTIONS);
+      questions = cloneData(DEFAULT_QUESTIONS);
       persistQuestions();
       renderEditorList();
       renderAll();
@@ -1785,10 +1442,11 @@
       reader.readAsText(file);
     }
 
-    (function init() {
+    (async function init() {
       const params = new URLSearchParams(window.location.search);
       const urlRoom = params.get('room');
       if (urlRoom && /^[A-Z]{4}$/i.test(urlRoom)) roomCode = urlRoom.toUpperCase();
+      if (firebaseConfig?.databaseURL) await connectFirebase();
       updateConnectionBadge();
       renderAll();
     })();
